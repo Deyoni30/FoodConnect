@@ -1,34 +1,69 @@
+
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { api } from '../services/api';
+import { saveSession } from '../services/auth';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const handleLogin = async () => {
-    console.log('Tentative de connexion :', email);
+    console.log(
+      'Tentative de connexion :',
+      email
+    );
 
     const response = await api('auth.login', {
       email,
       password,
     });
 
-    console.log('Réponse API :', response);
+    console.log(
+      'Réponse API :',
+      response
+    );
 
     if (response.success) {
-      console.log('Connexion réussie');
+      console.log(
+        'Connexion réussie'
+      );
 
-      router.push('/');
+      const {
+        access_token,
+        refresh_token,
+      } = response.data;
+
+      await saveSession(
+        access_token,
+        refresh_token
+      );
+
+      console.log(
+        'Session enregistrée'
+      );
+
+      router.push('/home');
     } else {
-      console.log('Erreur :', response.message);
+      console.log(
+        'Erreur :',
+        response.message
+      );
     }
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Connexion</Text>
+      <Text style={styles.title}>
+        Connexion
+      </Text>
 
       <TextInput
         style={styles.input}
@@ -56,7 +91,24 @@ export default function LoginScreen() {
         </Text>
       </Pressable>
 
-      <Pressable onPress={() => router.push('/register')}>
+      <Pressable
+        onPress={() =>
+          router.push({
+            pathname: '/verify',
+            params: { email },
+          })
+        }
+      >
+        <Text style={styles.verifyText}>
+          Vérifier mon compte
+        </Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() =>
+          router.push('/register')
+        }
+      >
         <Text style={styles.registerText}>
           Créer un compte
         </Text>
@@ -71,12 +123,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
   },
+
   title: {
     fontSize: 32,
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 30,
   },
+
   input: {
     borderWidth: 1,
     borderColor: '#ccc',
@@ -85,6 +139,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     fontSize: 16,
   },
+
   button: {
     backgroundColor: '#000',
     padding: 15,
@@ -92,11 +147,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 10,
   },
+
   buttonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
   },
+
+  verifyText: {
+    textAlign: 'center',
+    marginTop: 20,
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
   registerText: {
     textAlign: 'center',
     marginTop: 20,

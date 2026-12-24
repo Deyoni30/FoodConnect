@@ -1,3 +1,6 @@
+
+import { getAccessToken } from './auth';
+
 const API_URL = "https://kobotrack.alwaysdata.net/api/";
 
 export async function api(
@@ -5,12 +8,16 @@ export async function api(
   data: any = {},
   accessToken?: string
 ) {
+  const token = accessToken || getAccessToken();
+
   const response = await fetch(API_URL, {
-    method: "POST",
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
-      ...(accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
+      'Content-Type': 'application/json',
+      ...(token
+        ? {
+            Authorization: `Bearer ${token}`,
+          }
         : {}),
     },
     body: JSON.stringify({
